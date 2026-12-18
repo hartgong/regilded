@@ -1,0 +1,4 @@
+{"fx_eur":0.13909,"fx_usd":0.14929,"fx_effective":"2026-12-15",
+ "capital_cost":0.02,"platform_fee_1039":0.006,"promotion":0.0,"domestic_logistics_cny":20,
+ "margin_tiers":[[1500,0.20],[3000,0.15],[5000,0.15],[7000,0.15],[10000,0.15],[20000,0.12],[40000,0.09],[80000,0.07],[null,0.06]],
+ "rounding":"ceil_next_10","anomaly_supply_max_cny":100}
