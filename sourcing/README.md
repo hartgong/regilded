@@ -17,7 +17,7 @@
 - 本地商品库（SQLite）字段：`id, title, title_zh, brand, category, style, size, color, material, condition, status, merchant, cost_cny, supply_cny, price_eur, cover, accessories, description`。
 - 供货价字段为 `tocPriceCny`；商家成本价为 `costPriceCny`。注意 `tobPriceCny` 是另一个 B 端价字段，不要误用。
 - 同步策略：全量同步后原子切换；导入未完成或件数校验不符时不许覆盖当前生效库（暂存 + 件数校验 + 原子切换），界面显示当前库件数、商家数、最后同步时间及同步中/失败状态。
-- 商品范围（2026-12-30 更正，采用 ham msc 口径）：上架商品（`status = ACTIVE`）全部进入；非在售只保留 `offlineReason` 为「商家商品不满足上架条件」的商品。`offlineReason` 为「ERP商品已不在库或类目出推送范围，自动下架」的算售罄，一律剔除、不进库不进筛选（上架商品残留该原因的按 status 为准保留商品、不作筛选类）。每件注明 status 并显示下架原因，支持状态筛选、一句话需求状态识别，分析报告按状态分布。顾客报价单仍为 13 列、不带状态。
+- 商品范围（2026-12-30 全量）：后台所有 status（ACTIVE/INACTIVE/DRAFT）、所有 offlineReason（含 ERP 不在库、商家商品不满足上架条件、运营下架、无下架原因）都加入，每件标签写清 status + offlineReason。搜索 status 与 offlineReason 分别成组勾选、默认只搜上架，勾选才纳入未上架/草稿/某下架原因；物流选品 ID 精确搜索跨所有状态。顾客报价单仍为 13 列、不带状态。
 - 四类商品一律不加入：外部源商品、测试商品、商家 DS vintage、供货价异常商品。导出无外部源/测试标识字段时这两类无法在源头过滤，须在导出时带上标识字段后再排除，不得声称已排除。
 - `status` 是上架状态字段；`offlineReason` 只是下架原因、在售商品也可能残留，不可单独用它判断状态。
 
