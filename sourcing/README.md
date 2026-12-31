@@ -17,7 +17,7 @@
 - 本地商品库（SQLite）字段：`id, title, title_zh, brand, category, style, size, color, material, condition, status, merchant, cost_cny, supply_cny, price_eur, cover, accessories, description`。
 - 供货价字段为 `tocPriceCny`；商家成本价为 `costPriceCny`。注意 `tobPriceCny` 是另一个 B 端价字段，不要误用。
 - 同步策略：全量同步后原子切换；导入未完成或件数校验不符时不许覆盖当前生效库（暂存 + 件数校验 + 原子切换），界面显示当前库件数、商家数、最后同步时间及同步中/失败状态。
-- 商品范围（2026-12-30 全量）：后台所有 status（ACTIVE/INACTIVE/DRAFT）、所有 offlineReason（含 ERP 不在库、商家商品不满足上架条件、运营下架、无下架原因）都加入，每件标签写清 status + offlineReason。搜索 status 与 offlineReason 分别成组勾选、默认只搜上架，勾选才纳入未上架/草稿/某下架原因；物流选品 ID 精确搜索跨所有状态。顾客报价单仍为 13 列、不带状态。
+- 商品范围（2026-12-31 ham 定版，覆盖此前全量口径）：除 ERP 不在库（offlineReason=「ERP商品已不在库或类目出推送范围，自动下架」，算售罄）一律剔除外，其余全部 status（ACTIVE/INACTIVE/DRAFT）、全部 offlineReason 都算在库、都进快速报价筛选，每件标签写清 status + offlineReason。搜索 status 与 offlineReason 分别成组勾选、默认只搜上架；物流选品 ID 精确搜索跨所有状态。顾客报价单仍为 13 列、不带状态。
 - 四类商品一律不加入：外部源商品、测试商品、商家 DS vintage、供货价异常商品。导出无外部源/测试标识字段时这两类无法在源头过滤，须在导出时带上标识字段后再排除，不得声称已排除。
 - `status` 是上架状态字段；`offlineReason` 只是下架原因、在售商品也可能残留，不可单独用它判断状态。
 
@@ -116,7 +116,7 @@
 
 ## 12. ham 版更新（2026-12-31）
 
-- 商品范围（ham 口径，与第 2 节全量口径不同，两版并行）：除 ERP 不在库（offlineReason=「ERP商品已不在库或类目出推送范围，自动下架」，算售罄）一律剔除外，其余全部 status、全部 offlineReason 都算在库、都进快速报价筛选；外部源（sku TEMP-/SDJ- 开头或商家 goldenpeachluxury）、测试商品（标题/描述含「测试」）、商家 DS vintage、供货价异常（tocPriceCny ≤ ¥100）一律不进。
+- 商品范围：见第 2 节 ham 定版（ERP 不在库剔除、其余全算在库）；外部源（sku TEMP-/SDJ- 开头或商家 goldenpeachluxury）、测试商品（标题/描述含「测试」）、商家 DS vintage、供货价异常（tocPriceCny ≤ ¥100）一律不进。
 - 一句话解析补机芯词：机械表/机械/自动机械/手动机械 → Watches + 标题关键词组（Automatic、Manual、Mechanical、机械，OR）；石英表/石英 → Quartz；电子表 → Digital。解析不出的实词按关键词搜标题/中文标题/描述/品牌/款式/颜色/材质并在界面注明，搜不到明确提示哪个词 0 件、不放宽条件。
 - 配件取数：配件不在商品列表接口里，是独立接口 `POST /api/admin/accessory/productAccessory/get {productId}` 返回配件 ID 数组，须按配件字典映射英文名。同步时逐件拉配件入库；导出 Accessories 列优先用配件字段（英文名），为空才回退中文描述「附件：」提取。只靠描述抓附件包类基本全空。
 - 同步多路并发与断点续跑：商品分页每批 15 页并行、配件 20 路并发（每批 200 件），遇 429 限流自动退避；每批调用超时+自动重试+防重复提交，进度实时显示已拉/总数。服务端同步心跳，超过 2 分钟无进展界面显示「同步已中断」，点「重新同步」复用已暂存数据续跑不丢弃，另有「清理暂存」。同步靠页面驱动时页面中断（关闭/刷新/新版本重载）不得静默卡在「同步中」。
